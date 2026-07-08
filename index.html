@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>🏆 خروج المغلوب - لوحة المتصدرين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        /* ============================================================
+           ROOT & RESET
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-primary: #0b0f1a;
+            --bg-secondary: #111b2b;
+            --bg-card: rgba(18, 28, 46, 0.85);
+            --bg-card-hover: rgba(30, 50, 80, 0.90);
+            --bg-input: rgba(255, 255, 255, 0.03);
+            --gold: #e4b34a;
+            --gold-light: #f3d88a;
+            --gold-glow: rgba(212, 167, 69, 0.18);
+            --gold-gradient: linear-gradient(145deg, #f3d88a, #c99a2e);
+            --text-primary: #ecf3fa;
+            --text-secondary: #8aa0c0;
+            --text-muted: #4f6b8a;
+            --success: #31d67a;
+            --success-bg: rgba(49, 214, 122, 0.12);
+            --danger: #f25a6a;
+            --danger-bg: rgba(242, 90, 106, 0.12);
+            --info: #4a9eff;
+            --info-bg: rgba(74, 158, 255, 0.10);
+            --border-subtle: rgba(255, 255, 255, 0.04);
+            --border-gold: rgba(212, 167, 69, 0.25);
+            --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(255, 255, 255, 0.02);
+            --shadow-glow: 0 0 80px rgba(212, 167, 69, 0.04);
+            --radius-lg: 28px;
+            --radius-md: 18px;
+            --radius-sm: 12px;
+            --transition: all 0.25s cubic-bezier(0.3, 0, 0, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f2f6fe;
+            --bg-secondary: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.88);
+            --bg-card-hover: rgba(255, 255, 255, 0.98);
+            --bg-input: rgba(0, 0, 0, 0.02);
+            --text-primary: #14273e;
+            --text-secondary: #3d5a78;
+            --text-muted: #92a9c9;
+            --border-subtle: rgba(0, 0, 0, 0.06);
+            --border-gold: rgba(212, 167, 69, 0.35);
+            --shadow-card: 0 16px 48px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.02);
+            --shadow-glow: 0 0 80px rgba(212, 167, 69, 0.06);
+            --gold-glow: rgba(212, 167, 69, 0.12);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.6;
+            transition: var(--transition);
+            padding: 8px;
+            display: flex;
+            justify-content: center;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 20px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 20px;
+        }
+
+        .app-container {
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        .header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 10px;
+            padding: 6px 14px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-gold);
+            margin-bottom: 14px;
+            backdrop-filter: blur(14px);
+            box-shadow: var(--shadow-card);
+            min-height: 44px;
+        }
+
+        .header .actions {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .header .actions button {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            backdrop-filter: blur(4px);
+        }
+        .header .actions button:hover {
+            background: var(--gold-glow);
+            border-color: var(--gold);
+            color: var(--gold-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(212, 167, 69, 0.10);
+        }
+
+        /* ============================================================
+           ROUND TABS - مع تمييز الترتيب العام
+           ============================================================ */
+        .round-tabs-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-lg);
+            padding: 6px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(14px);
+            overflow-x: auto;
+        }
+
+        .round-tabs {
+            display: flex;
+            gap: 4px;
+            flex-wrap: nowrap;
+            min-width: fit-content;
+            align-items: stretch;
+        }
+
+        .round-tabs .tab-btn {
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .round-tabs .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .round-tabs .tab-btn.active {
+            background: var(--gold-glow);
+            color: var(--gold-light);
+            box-shadow: 0 0 30px rgba(212, 167, 69, 0.05);
+            border: 1px solid var(--border-gold);
+        }
+        .round-tabs .tab-btn .badge {
+            font-size: 0.5rem;
+            padding: 1px 8px;
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+        }
+        .round-tabs .tab-btn.active .badge {
+            background: var(--gold-glow);
+            color: var(--gold-light);
+        }
+
+        /* ===== تبويب الترتيب العام - مميز وكبير ===== */
+        .round-tabs .tab-btn.general-tab {
+            background: linear-gradient(145deg, rgba(212, 167, 69, 0.15), rgba(212, 167, 69, 0.05));
+            border: 2px solid var(--gold);
+            padding: 10px 24px;
+            font-size: 0.85rem;
+            border-radius: var(--radius-md);
+            color: var(--gold-light);
+            box-shadow: 0 0 40px rgba(212, 167, 69, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        .round-tabs .tab-btn.general-tab::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 167, 69, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(10%, 10%); }
+        }
+        .round-tabs .tab-btn.general-tab:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 60px rgba(212, 167, 69, 0.15);
+        }
+        .round-tabs .tab-btn.general-tab.active {
+            background: linear-gradient(145deg, var(--gold), #c99a2e);
+            color: #0b0f1a;
+            border-color: var(--gold);
+            box-shadow: 0 0 80px rgba(212, 167, 69, 0.25);
+        }
+        .round-tabs .tab-btn.general-tab .badge {
+            background: rgba(212, 167, 69, 0.20);
+            color: var(--gold-light);
+        }
+        .round-tabs .tab-btn.general-tab.active .badge {
+            background: rgba(0, 0, 0, 0.15);
+            color: #0b0f1a;
+        }
+        .round-tabs .tab-btn.general-tab .icon-gold {
+            font-size: 1.1rem;
+        }
+
+        /* ============================================================
+           TAB CONTENT
+           ============================================================ */
+        .tab-content {
+            display: none;
+            animation: fadeInModal 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeInModal {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================================
+           LEADERBOARD SECTION
+           ============================================================ */
+        .leaderboard-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+            backdrop-filter: blur(14px);
+            position: relative;
+            overflow: hidden;
+        }
+        .leaderboard-section::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -15%;
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+            pointer-events: none;
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+        .leaderboard-section.general-section::before {
+            background: radial-gradient(circle, rgba(212, 167, 69, 0.12) 0%, transparent 70%);
+        }
+        .leaderboard-section.general-section {
+            border-color: var(--gold);
+            border-width: 2px;
+        }
+
+        .lb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        .lb-header .lb-stats {
+            display: flex;
+            gap: 14px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .lb-header .lb-stats .stat {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .lb-header .lb-stats .stat .num {
+            color: var(--gold-light);
+            font-weight: 800;
+            font-size: 0.85rem;
+        }
+        .lb-header .lb-stats .stat .num.green {
+            color: var(--success);
+        }
+        .lb-header .lb-stats .stat .num.red {
+            color: var(--danger);
+        }
+        .lb-header .lb-stats .stat .num.blue {
+            color: var(--info);
+        }
+        .lb-header .lb-stats .stat .num.gold {
+            color: var(--gold);
+        }
+
+        /* ===== بطاقة البطل ===== */
+        .champion-card {
+            background: linear-gradient(145deg, rgba(212, 167, 69, 0.12), rgba(212, 167, 69, 0.02));
+            border: 2px solid var(--gold);
+            border-radius: var(--radius-lg);
+            padding: 18px 24px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            box-shadow: 0 0 70px rgba(212, 167, 69, 0.08), inset 0 0 40px rgba(212, 167, 69, 0.02);
+            cursor: pointer;
+        }
+        .champion-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 100px rgba(212, 167, 69, 0.14), inset 0 0 60px rgba(212, 167, 69, 0.02);
+        }
+        .champion-card::after {
+            content: '👑';
+            position: absolute;
+            top: -8px;
+            left: 16px;
+            font-size: 2.8rem;
+            opacity: 0.10;
+            transform: rotate(12deg);
+            pointer-events: none;
+        }
+        .champion-card .rank-badge {
+            font-size: 2.8rem;
+            min-width: 60px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            filter: drop-shadow(0 0 20px rgba(212, 167, 69, 0.15));
+        }
+        .champion-card .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--gold-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #0b0f1a;
+            box-shadow: 0 0 50px rgba(212, 167, 69, 0.25);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+            border: 3px solid rgba(255, 215, 0, 0.25);
+        }
+        .champion-card .info {
+            flex: 1;
+            min-width: 160px;
+            position: relative;
+            z-index: 2;
+        }
+        .champion-card .info .name {
+            font-size: 1.3rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            letter-spacing: -0.3px;
+            color: var(--gold-light);
+            text-shadow: 0 0 30px rgba(212, 167, 69, 0.10);
+        }
+        .champion-card .info .name .badge {
+            font-size: 0.5rem;
+            padding: 2px 14px;
+            border-radius: 60px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            background: var(--gold-glow);
+            color: var(--gold-light);
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 0 20px rgba(212, 167, 69, 0.05);
+        }
+        .champion-card .info .stats-row {
+            display: flex;
+            gap: 16px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .champion-card .info .stats-row .item {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .champion-card .info .stats-row .item strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+        .champion-card .info .stats-row .item .highlight {
+            color: var(--gold-light);
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+        .champion-card .progress-wrapper {
+            width: 100%;
+            margin-top: 10px;
+        }
+        .champion-card .progress-wrapper .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+        .champion-card .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .champion-card .progress-bar .fill {
+            height: 100%;
+            background: var(--gold-gradient);
+            border-radius: 20px;
+            transition: width 0.9s cubic-bezier(0.2, 0.9, 0.3, 1);
+            width: 0%;
+        }
+
+        /* ===== قائمة اللاعبين ===== */
+        .players-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .player-card {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            backdrop-filter: blur(4px);
+        }
+        .player-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-gold);
+            transform: translateX(-3px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        .player-card .rank {
+            font-size: 0.9rem;
+            font-weight: 800;
+            min-width: 30px;
+            color: var(--text-secondary);
+        }
+        .player-card .rank.gold {
+            color: #FFD700;
+        }
+        .player-card .rank.silver {
+            color: #C0C0C0;
+        }
+        .player-card .rank.bronze {
+            color: #CD7F32;
+        }
+        .player-card .rank.tie {
+            color: var(--gold-light);
+            font-size: 0.7rem;
+        }
+        .player-card .avatar-sm {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, rgba(212, 167, 69, 0.12), rgba(212, 167, 69, 0.02));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            flex-shrink: 0;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+        .player-card .avatar-sm.gold-border {
+            border-color: #FFD700;
+        }
+        .player-card .avatar-sm.silver-border {
+            border-color: #C0C0C0;
+        }
+        .player-card .avatar-sm.bronze-border {
+            border-color: #CD7F32;
+        }
+        .player-card .info-sm {
+            flex: 1;
+            min-width: 0;
+        }
+        .player-card .info-sm .name-sm {
+            font-weight: 700;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .player-card .info-sm .name-sm .mini-badge {
+            font-size: 0.35rem;
+            padding: 1px 8px;
+            border-radius: 40px;
+            font-weight: 700;
+            background: var(--gold-glow);
+            color: var(--gold-light);
+        }
+        .player-card .info-sm .sub-sm {
+            font-size: 0.55rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .player-card .info-sm .sub-sm .highlight {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+        .player-card .points-sm {
+            background: var(--gold-gradient);
+            padding: 2px 14px;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 0.7rem;
+            color: #0b0f1a;
+            min-width: 32px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(212, 167, 69, 0.10);
+        }
+        .player-card .points-sm.blue {
+            background: linear-gradient(145deg, #4a9eff, #1a7be0);
+            color: #fff;
+        }
+        .player-card .points-sm.gold-bg {
+            background: var(--gold-gradient);
+            color: #0b0f1a;
+        }
+        .player-card .progress-mini {
+            width: 50px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 3px;
+        }
+        .player-card .progress-mini .fill-mini {
+            height: 100%;
+            background: var(--gold-gradient);
+            border-radius: 20px;
+            transition: width 0.6s ease;
+            width: 0%;
+        }
+        .player-card .progress-mini .fill-mini.blue {
+            background: linear-gradient(90deg, #4a9eff, #1a7be0);
+        }
+        .player-card .progress-mini .fill-mini.gold-fill {
+            background: var(--gold-gradient);
+        }
+        .player-card .current-user-indicator {
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            border: 2px solid var(--gold);
+            border-radius: var(--radius-md);
+            pointer-events: none;
+            opacity: 0;
+            transition: var(--transition);
+            box-shadow: 0 0 40px rgba(212, 167, 69, 0.06);
+        }
+        .player-card .current-user-indicator.active {
+            opacity: 1;
+        }
+        .player-card .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulseDot 1.8s infinite;
+            flex-shrink: 0;
+        }
+        @keyframes pulseDot {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.4;
+                transform: scale(0.7);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 16px;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: var(--radius-lg);
+            border: 1px dashed var(--border-subtle);
+            grid-column: 1/-1;
+        }
+        .empty-state .icon {
+            font-size: 2.2rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        /* ============================================================
+           MODAL
+           ============================================================ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(24px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInModal 0.25s ease;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            max-width: 750px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.60);
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .modal-close:hover {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+        .modal-title {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--gold-light);
+            margin-bottom: 3px;
+            padding-top: 4px;
+        }
+        .modal-subtitle {
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .player-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            border: 1px solid var(--border-subtle);
+        }
+        .player-stats-grid .stat-box {
+            text-align: center;
+        }
+        .player-stats-grid .stat-box .stat-value {
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+        .player-stats-grid .stat-box .stat-value.gold {
+            color: var(--gold-light);
+        }
+        .player-stats-grid .stat-box .stat-value.green {
+            color: var(--success);
+        }
+        .player-stats-grid .stat-box .stat-value.red {
+            color: var(--danger);
+        }
+        .player-stats-grid .stat-box .stat-value.blue {
+            color: var(--info);
+        }
+        .player-stats-grid .stat-box .stat-label {
+            font-size: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .predictions-list {
+            max-height: 350px;
+            overflow-y: auto;
+            padding: 3px 0;
+        }
+
+        .player-prediction-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            flex-wrap: wrap;
+        }
+        .player-prediction-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-gold);
+        }
+        .player-prediction-item .num {
+            font-weight: 800;
+            color: var(--text-secondary);
+            min-width: 28px;
+            font-size: 0.65rem;
+        }
+        .player-prediction-item .match-info {
+            flex: 1;
+            min-width: 140px;
+        }
+        .player-prediction-item .match-info .teams {
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+        .player-prediction-item .match-info .teams .flag {
+            font-size: 0.95rem;
+        }
+        .player-prediction-item .match-info .pred {
+            font-size: 0.6rem;
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+        .player-prediction-item .match-info .status {
+            font-size: 0.5rem;
+            padding: 1px 10px;
+            border-radius: 40px;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 2px;
+        }
+        .player-prediction-item .match-info .status.correct {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+        .player-prediction-item .match-info .status.wrong {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+        .player-prediction-item .match-info .status.pending {
+            background: var(--gold-glow);
+            color: var(--gold-light);
+        }
+        .player-prediction-item .points-earned {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .player-prediction-item .points-earned .pts {
+            color: var(--gold-light);
+            font-weight: 800;
+        }
+        .player-prediction-item .time {
+            font-size: 0.5rem;
+            color: var(--text-secondary);
+            font-family: monospace;
+            white-space: nowrap;
+        }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        .copy-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(49, 214, 122, 0.96);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            z-index: 99999;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25);
+            animation: fadeInModal 0.25s ease;
+            backdrop-filter: blur(12px);
+            display: none;
+        }
+        .copy-toast.show {
+            display: block;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 640px) {
+            body {
+                padding: 4px;
+            }
+            .header {
+                padding: 4px 10px;
+                min-height: 34px;
+            }
+            .header .actions button {
+                font-size: 0.5rem;
+                padding: 3px 8px;
+            }
+            .round-tabs .tab-btn {
+                padding: 6px 10px;
+                font-size: 0.55rem;
+            }
+            .round-tabs .tab-btn .badge {
+                display: none;
+            }
+            .round-tabs .tab-btn.general-tab {
+                padding: 8px 16px;
+                font-size: 0.7rem;
+            }
+            .round-tabs .tab-btn.general-tab .icon-gold {
+                font-size: 0.9rem;
+            }
+            .leaderboard-section {
+                padding: 10px;
+            }
+            .champion-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 8px;
+                padding: 14px 12px;
+            }
+            .champion-card .rank-badge {
+                font-size: 2.2rem;
+                min-width: auto;
+            }
+            .champion-card .avatar {
+                width: 52px;
+                height: 52px;
+                font-size: 1.3rem;
+            }
+            .champion-card .info .name {
+                justify-content: center;
+                font-size: 1.1rem;
+            }
+            .champion-card .info .stats-row {
+                justify-content: center;
+                gap: 10px;
+            }
+            .players-list {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+            .player-card {
+                padding: 6px 10px;
+            }
+            .player-card .info-sm .name-sm {
+                font-size: 0.65rem;
+            }
+            .player-card .points-sm {
+                font-size: 0.6rem;
+                padding: 2px 10px;
+            }
+            .player-card .progress-mini {
+                width: 35px;
+            }
+            .modal-content {
+                padding: 12px 14px;
+            }
+            .player-stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 4px;
+                padding: 8px;
+            }
+            .player-prediction-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+            .player-prediction-item .time {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- ===== HEADER ===== -->
+        <div class="header">
+            <div class="actions">
+                <button id="themeToggle" onclick="toggleTheme()">🌙</button>
+                <button onclick="clearCacheAndReload()">🗑️</button>
+                <button onclick="location.reload()">🔄</button>
+            </div>
+        </div>
+
+        <!-- ===== ROUND TABS ===== -->
+        <div class="round-tabs-wrapper">
+            <div class="round-tabs" id="roundTabs">
+                <!-- التبويب المميز: الترتيب العام -->
+                <button class="tab-btn general-tab active" data-round="general" onclick="switchRound('general')">
+                    <span class="icon-gold">👑</span> الترتيب العام <span class="badge">1pt</span>
+                </button>
+                <button class="tab-btn" data-round="round32" onclick="switchRound('round32')">
+                    🏹 دور الـ32 <span class="badge">2pts</span>
+                </button>
+                <button class="tab-btn" data-round="round16" onclick="switchRound('round16')">
+                    ⚔️ دور الـ16 <span class="badge">3pts</span>
+                </button>
+                <button class="tab-btn" data-round="quarter" onclick="switchRound('quarter')">
+                    🛡️ ربع النهائي <span class="badge">4pts</span>
+                </button>
+                <button class="tab-btn" data-round="semi" onclick="switchRound('semi')">
+                    🏅 نصف النهائي <span class="badge">6pts</span>
+                </button>
+                <button class="tab-btn" data-round="thirdPlace" onclick="switchRound('thirdPlace')">
+                    🥉 الثالث <span class="badge">2pts</span>
+                </button>
+                <button class="tab-btn" data-round="final" onclick="switchRound('final')">
+                    🏆 النهائي <span class="badge">8pts</span>
+                </button>
+                <button class="tab-btn" data-round="summary" onclick="switchRound('summary')">
+                    📊 اجمالي خروج المغلوب
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== TAB CONTENT ===== -->
+        <div class="tab-content active" id="tab-general">
+            <div class="leaderboard-section general-section" id="generalContainer">
+                <div class="empty-state"><span class="icon">⏳</span> جاري التحميل...</div>
+            </div>
+        </div>
+        <div class="tab-content" id="tab-round32">
+            <div class="leaderboard-section" id="round32Container">
+                <div class="empty-state"><span class="icon">⏳</span> جاري التحميل...</div>
+            </div>
+        </div>
+        <div class="tab-content" id="tab-round16">
+            <div class="leaderboard-section" id="round16Container">
+                <div class="empty-state"><span class="icon">⏳</span> جاري التحميل...</div>
+            </div>
+        </div>
+        <div class="tab-content" id="tab-quarter">
+            <div class="leaderboard-section" id="quarterContainer">
+                <div class="empty-state"><span class="icon">⏳</span> جاري التحميل...</div>
+            </div>
+        </div>
+        <div class="tab-content" id="tab-semi">
+            <div class="leaderboard-section" id="semiContainer">
+                <div class="empty-state"><span class="icon">⏳</span> جاري التحميل...</div>
+            </div>
+        </div>
+        <div class="tab-content" id="tab-thirdPlace">
+            <div class="leaderboard-section" id="thirdPlaceContainer">
+                <div class="empty-state"><span class="icon">⏳</span> جاري التحميل...</div>
+            </div>
+        </div>
+        <div class="tab-content" id="tab-final">
+            <div class="leaderboard-section" id="finalContainer">
+                <div class="empty-state"><span class="icon">⏳</span> جاري التحميل...</div>
+            </div>
+        </div>
+        <div class="tab-content" id="tab-summary">
+            <div class="leaderboard-section" id="summaryContainer">
+                <div class="empty-state"><span class="icon">⏳</span> جاري التحميل...</div>
+            </div>
+        </div>
+
+        <footer style="text-align:center;font-size:0.5rem;color:var(--text-muted);border-top:1px solid var(--border-subtle);padding-top:12px;margin-top:12px;">
+            غرفة معلمي سعيد بن العاص - دور خروج المغلوب 🏆
+        </footer>
+    </div>
+
+    <!-- ===== MODAL ===== -->
+    <div class="modal-overlay" id="playerModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalCloseBtn">✕</button>
+            <div class="modal-title" id="modalTitle">📋 توقعات اللاعب</div>
+            <div class="modal-subtitle" id="modalSubtitle"></div>
+            <div class="player-stats-grid" id="modalStats">
+                <div class="stat-box">
+                    <div class="stat-value gold" id="modalPoints">0</div>
+                    <div class="stat-label">🏆 النقاط</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value green" id="modalCorrect">0</div>
+                    <div class="stat-label">✅ صحيحة</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value red" id="modalWrong">0</div>
+                    <div class="stat-label">❌ خاطئة</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="modalTotal">0</div>
+                    <div class="stat-label">📊 إجمالي</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value gold" id="modalAccuracy">0%</div>
+                    <div class="stat-label">🎯 النجاح</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="modalRank">-</div>
+                    <div class="stat-label">🏅 الترتيب</div>
+                </div>
+            </div>
+            <div class="predictions-list" id="modalPredictionsList">
+                <div class="empty-state"><span class="icon">⏳</span> جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="copy-toast" id="copyToast">✅ تم النسخ!</div>
+
+    <script>
+        // ============================================================
+        //  CONFIGURATION
+        // ============================================================
+        const SUPABASE_URL = "https://szjxwhsmefqpfcebtvei.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_0um28lgPMHcjDOThT0UgDA_K-Y7Wmx3";
+
+        let currentRound = 'general';
+        let state = {
+            predictions: [],
+            previousGamesData: [],
+            loaded: false
+        };
+
+        // ============================================================
+        //  KNOCKOUT MATCHES
+        // ============================================================
+        const knockoutRounds = {
+            round32: {
+                label: 'دور الـ32',
+                weight: 2,
+                icon: '🏹',
+                matches: [
+                    { id: 'r32_1', home: 'جنوب أفريقيا', away: 'كندا' },
+                    { id: 'r32_2', home: 'ألمانيا', away: 'باراغواي' },
+                    { id: 'r32_3', home: 'هولندا', away: 'المغرب' },
+                    { id: 'r32_4', home: 'البرازيل', away: 'اليابان' },
+                    { id: 'r32_5', home: 'فرنسا', away: 'السويد' },
+                    { id: 'r32_6', home: 'ساحل العاج', away: 'النرويج' },
+                    { id: 'r32_7', home: 'المكسيك', away: 'الإكوادور' },
+                    { id: 'r32_8', home: 'إنجلترا', away: 'جمهورية الكونغو الديمقراطية' },
+                    { id: 'r32_9', home: 'أمريكا', away: 'البوسنة والهرسك' },
+                    { id: 'r32_10', home: 'بلجيكا', away: 'السنغال' },
+                    { id: 'r32_11', home: 'البرتغال', away: 'كرواتيا' },
+                    { id: 'r32_12', home: 'إسبانيا', away: 'النمسا' },
+                    { id: 'r32_13', home: 'سويسرا', away: 'الجزائر' },
+                    { id: 'r32_14', home: 'الأرجنتين', away: 'الرأس الأخضر' },
+                    { id: 'r32_15', home: 'كولومبيا', away: 'غانا' },
+                    { id: 'r32_16', home: 'أستراليا', away: 'مصر' }
+                ]
+            },
+            round16: {
+                label: 'دور الـ16',
+                weight: 3,
+                icon: '⚔️',
+                matches: [
+                    { id: 'r16_1', home: 'باراغواي', away: 'فرنسا' },
+                    { id: 'r16_2', home: 'كندا', away: 'المغرب' },
+                    { id: 'r16_3', home: 'البرازيل', away: 'النرويج' },
+                    { id: 'r16_4', home: 'المكسيك', away: 'إنجلترا' },
+                    { id: 'r16_5', home: 'البرتغال', away: 'إسبانيا' },
+                    { id: 'r16_6', home: 'أمريكا', away: 'بلجيكا' },
+                    { id: 'r16_7', home: 'الأرجنتين', away: 'مصر' },
+                    { id: 'r16_8', home: 'سويسرا', away: 'كولومبيا' }
+                ]
+            },
+            quarter: {
+                label: 'ربع النهائي',
+                weight: 4,
+                icon: '🛡️',
+                matches: [
+                    { id: 'qf_1', home: 'فرنسا', away: 'المغرب' },
+                    { id: 'qf_2', home: 'إسبانيا', away: 'بلجيكا' },
+                    { id: 'qf_3', home: 'النرويج', away: 'إنجلترا' },
+                    { id: 'qf_4', home: 'الأرجنتين', away: 'سويسرا' }
+                ]
+            },
+            semi: {
+                label: 'نصف النهائي',
+                weight: 6,
+                icon: '🏅',
+                matches: [
+                    { id: 'semi_1', home: '?', away: '?' },
+                    { id: 'semi_2', home: '?', away: '?' }
+                ]
+            },
+            thirdPlace: {
+                label: 'المركز الثالث',
+                weight: 2,
+                icon: '🥉',
+                matches: [
+                    { id: 'third_1', home: '?', away: '?' }
+                ]
+            },
+            final: {
+                label: 'النهائي',
+                weight: 8,
+                icon: '🏆',
+                matches: [
+                    { id: 'final_1', home: '?', away: '?' }
+                ]
+            }
+        };
+
+        // ============================================================
+        //  Supabase Client
+        // ============================================================
+        let supabaseClient = null;
+        try {
+            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            console.log("✅ Supabase client initialized");
+        } catch (e) {
+            console.error("❌ Supabase init error:", e);
+        }
+
+        // ============================================================
+        //  CACHE HELPERS
+        // ============================================================
+        const CACHE_KEY = "wc_knockout_v10";
+        const CACHE_TIME = 2 * 60 * 1000;
+
+        function setCache(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify({ value, time: Date.now() }));
+            } catch (e) {}
+        }
+
+        function getCache(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (Date.now() - parsed.time > CACHE_TIME) {
+                    localStorage.removeItem(key);
+                    return null;
+                }
+                return parsed.value;
+            } catch { return null; }
+        }
+
+        function clearCache() {
+            localStorage.removeItem("games");
+            localStorage.removeItem("predictions");
+            localStorage.removeItem(CACHE_KEY);
+            console.log("🗑️ تم مسح الكاش");
+        }
+
+        // ============================================================
+        //  TRANSLATION HELPERS
+        // ============================================================
+        const nameMapping = {
+            "مکزیک": "المكسيك",
+            "Mexico": "المكسيك",
+            "مكسيك": "المكسيك",
+            "آفریقای جنوبی": "جنوب أفريقيا",
+            "South Africa": "جنوب أفريقيا",
+            "افریقای جنوبی": "جنوب أفريقيا",
+            "کره جنوبی": "كوريا الجنوبية",
+            "South Korea": "كوريا الجنوبية",
+            "جمهوری چک": "التشيك",
+            "Czech Republic": "التشيك",
+            "چک": "التشيك",
+            "کانادا": "كندا",
+            "Canada": "كندا",
+            "بوسنی و هرزگوین": "البوسنة والهرسك",
+            "Bosnia and Herzegovina": "البوسنة والهرسك",
+            "آمریکا": "أمريكا",
+            "United States": "أمريكا",
+            "امریکا": "أمريكا",
+            "پاراگوئه": "باراغواي",
+            "Paraguay": "باراغواي",
+            "هائیتی": "هايتي",
+            "Haiti": "هايتي",
+            "اسکاتلند": "إسكتلندا",
+            "Scotland": "إسكتلندا",
+            "برزیل": "البرازيل",
+            "Brazil": "البرازيل",
+            "برزیل": "البرازيل",
+            "مراکش": "المغرب",
+            "Morocco": "المغرب",
+            "مراكش": "المغرب",
+            "قطر": "قطر",
+            "Qatar": "قطر",
+            "سوئیس": "سويسرا",
+            "Switzerland": "سويسرا",
+            "سویس": "سويسرا",
+            "ساحل عاج": "ساحل العاج",
+            "Ivory Coast": "ساحل العاج",
+            "اکوادور": "الإكوادور",
+            "Ecuador": "الإكوادور",
+            "آلمان": "ألمانيا",
+            "Germany": "ألمانيا",
+            "کوراسائو": "كوراساو",
+            "Curaçao": "كوراساو",
+            "کوراساو": "كوراساو",
+            "هلند": "هولندا",
+            "Netherlands": "هولندا",
+            "ژاپن": "اليابان",
+            "Japan": "اليابان",
+            "سوئد": "السويد",
+            "Sweden": "السويد",
+            "تونس": "تونس",
+            "Tunisia": "تونس",
+            "ایران": "إيران",
+            "Iran": "إيران",
+            "نیوزیلند": "نيوزيلندا",
+            "New Zealand": "نيوزيلندا",
+            "اسپانیا": "إسبانيا",
+            "Spain": "إسبانيا",
+            "کیپ ورد": "الرأس الأخضر",
+            "Cape Verde": "الرأس الأخضر",
+            "بلژیک": "بلجيكا",
+            "Belgium": "بلجيكا",
+            "مصر": "مصر",
+            "Egypt": "مصر",
+            "عربستان": "السعودية",
+            "عربستان سعودی": "السعودية",
+            "سعودی": "السعودية",
+            "Saudi Arabia": "السعودية",
+            "اروگوئه": "أوروغواي",
+            "Uruguay": "أوروغواي",
+            "فرانسه": "فرنسا",
+            "France": "فرنسا",
+            "سنگال": "السنغال",
+            "Senegal": "السنغال",
+            "عراق": "العراق",
+            "Iraq": "العراق",
+            "نروژ": "النرويج",
+            "Norway": "النرويج",
+            "آرژانتین": "الأرجنتين",
+            "Argentina": "الأرجنتين",
+            "ارژانتین": "الأرجنتين",
+            "الجزایر": "الجزائر",
+            "Algeria": "الجزائر",
+            "اتریش": "النمسا",
+            "Austria": "النمسا",
+            "اتریش": "النمسا",
+            "اردن": "الأردن",
+            "Jordan": "الأردن",
+            "پرتغال": "البرتغال",
+            "پرتقال": "البرتغال",
+            "Portugal": "البرتغال",
+            "جمهوری دموکراتیک کنگو": "جمهورية الكونغو الديمقراطية",
+            "کنگو دمکراتیک": "جمهورية الكونغو الديمقراطية",
+            "کنگو دموکراتیک": "جمهورية الكونغو الديمقراطية",
+            "جمهوری کنگو": "جمهورية الكونغو الديمقراطية",
+            "Democratic Republic of the Congo": "جمهورية الكونغو الديمقراطية",
+            "DR Congo": "جمهورية الكونغو الديمقراطية",
+            "Congo DR": "جمهورية الكونغو الديمقراطية",
+            "Congo (DR)": "جمهورية الكونغو الديمقراطية",
+            "Congo": "جمهورية الكونغو الديمقراطية",
+            "الكونغو": "جمهورية الكونغو الديمقراطية",
+            "انگلستان": "إنجلترا",
+            "England": "إنجلترا",
+            "کرواسی": "كرواتيا",
+            "Croatia": "كرواتيا",
+            "ازبکستان": "أوزبكستان",
+            "Uzbekistan": "أوزبكستان",
+            "کلمبیا": "كولومبيا",
+            "Colombia": "كولومبيا",
+            "غنا": "غانا",
+            "Ghana": "غانا",
+            "پاناما": "بنما",
+            "Panama": "بنما",
+            "استرالیا": "أستراليا",
+            "Australia": "أستراليا",
+            "ترکیه": "تركيا",
+            "Turkey": "تركيا"
+        };
+
+        function translateToArabic(raw) {
+            if (!raw) return "";
+            let trimmed = raw.trim();
+            if (nameMapping[trimmed]) return nameMapping[trimmed];
+            let lower = trimmed.toLowerCase();
+            for (let [key, value] of Object.entries(nameMapping)) {
+                if (key.toLowerCase() === lower) return value;
+            }
+            if (trimmed.includes("کنگو") || trimmed.includes("الكونغو") || trimmed.toLowerCase().includes("congo")) {
+                return "جمهورية الكونغو الديمقراطية";
+            }
+            return trimmed;
+        }
+
+        function getFlag(name) {
+            const map = {
+                "المكسيك": "🇲🇽",
+                "جنوب أفريقيا": "🇿🇦",
+                "الأرجنتين": "🇦🇷",
+                "الجزائر": "🇩🇿",
+                "النمسا": "🇦🇹",
+                "الأردن": "🇯🇴",
+                "البرتغال": "🇵🇹",
+                "جمهورية الكونغو الديمقراطية": "🇨🇩",
+                "كوريا الجنوبية": "🇰🇷",
+                "التشيك": "🇨🇿",
+                "كندا": "🇨🇦",
+                "البوسنة والهرسك": "🇧🇦",
+                "أمريكا": "🇺🇸",
+                "العراق": "🇮🇶",
+                "سويسرا": "🇨🇭",
+                "قطر": "🇶🇦",
+                "البرازيل": "🇧🇷",
+                "المغرب": "🇲🇦",
+                "هايتي": "🇭🇹",
+                "إسكتلندا": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+                "أستراليا": "🇦🇺",
+                "تركيا": "🇹🇷",
+                "ألمانيا": "🇩🇪",
+                "كوراساو": "🇨🇼",
+                "اليابان": "🇯🇵",
+                "هولندا": "🇳🇱",
+                "الإكوادور": "🇪🇨",
+                "ساحل العاج": "🇨🇮",
+                "السويد": "🇸🇪",
+                "تونس": "🇹🇳",
+                "إسبانيا": "🇪🇸",
+                "الرأس الأخضر": "🇨🇻",
+                "مصر": "🇪🇬",
+                "بلجيكا": "🇧🇪",
+                "السعودية": "🇸🇦",
+                "أوروغواي": "🇺🇾",
+                "إيران": "🇮🇷",
+                "نيوزيلندا": "🇳🇿",
+                "السنغال": "🇸🇳",
+                "فرنسا": "🇫🇷",
+                "النرويج": "🇳🇴",
+                "إنجلترا": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+                "كرواتيا": "🇭🇷",
+                "بنما": "🇵🇦",
+                "كولومبيا": "🇨🇴",
+                "أوزبكستان": "🇺🇿",
+                "غانا": "🇬🇭",
+                "باراغواي": "🇵🇾"
+            };
+            return map[name] || "🏁";
+        }
+
+        function formatDate(isoString) {
+            if (!isoString) return 'تاريخ غير معروف';
+            try {
+                const d = new Date(isoString);
+                const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+                ];
+                return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}، ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            } catch {
+                return isoString;
+            }
+        }
+
+        // ============================================================
+        //  LOAD DATA
+        // ============================================================
+        async function loadPreviousGames() {
+            const cached = getCache("games");
+            if (cached && cached.length > 0) {
+                state.previousGamesData = cached;
+                console.log("✅ تم تحميل المباريات من الكاش:", state.previousGamesData.length);
+                return;
+            }
+            try {
+                console.log("🔄 جاري تحميل المباريات من API...");
+                const res = await fetch("https://worldcup26.ir/get/games");
+                if (!res.ok) throw new Error("Network response was not ok");
+                const data = await res.json();
+                const finished = (data.games || []).filter(g => g.finished === "TRUE");
+                console.log("✅ المباريات المنتهية:", finished.length);
+
+                state.previousGamesData = finished.map(g => {
+                    const homeRaw = g.home_team_name_en || g.home_team_name_fa || '';
+                    const awayRaw = g.away_team_name_en || g.away_team_name_fa || '';
+                    let homeName = translateToArabic(homeRaw);
+                    let awayName = translateToArabic(awayRaw);
+
+                    const homePenalty = g.home_penalty_score ? parseInt(g.home_penalty_score) : null;
+                    const awayPenalty = g.away_penalty_score ? parseInt(g.away_penalty_score) : null;
+                    const hadPenalties = (homePenalty !== null && awayPenalty !== null);
+
+                    if ((homeName === "مصر" && awayName === "أستراليا") ||
+                        (homeName === "أستراليا" && awayName === "مصر")) {
+                        return {
+                            homeAr: "مصر",
+                            awayAr: "أستراليا",
+                            homeScore: parseInt(g.home_score || 0),
+                            awayScore: parseInt(g.away_score || 0),
+                            homePenalty: 5,
+                            awayPenalty: 4,
+                            hadPenalties: true,
+                            sortTimestamp: new Date(g.local_date || '').getTime() || 0
+                        };
+                    }
+
+                    return {
+                        homeAr: homeName,
+                        awayAr: awayName,
+                        homeScore: parseInt(g.home_score || 0),
+                        awayScore: parseInt(g.away_score || 0),
+                        homePenalty: homePenalty,
+                        awayPenalty: awayPenalty,
+                        hadPenalties: hadPenalties,
+                        sortTimestamp: new Date(g.local_date || '').getTime() || 0
+                    };
+                });
+
+                setCache("games", state.previousGamesData);
+                console.log("✅ تم حفظ المباريات:", state.previousGamesData.length);
+
+            } catch (e) {
+                console.warn("⚠️ فشل تحميل المباريات:", e);
+                state.previousGamesData = [];
+            }
+        }
+
+        async function getAllPredictions() {
+            if (!supabaseClient) {
+                console.warn("⚠️ Supabase client not available");
+                state.predictions = [];
+                return;
+            }
+            try {
+                console.log("🔄 جاري تحميل التوقعات من Supabase...");
+                const { data, error } = await supabaseClient
+                    .from("predictions")
+                    .select("*")
+                    .limit(1000);
+                if (error) throw error;
+                state.predictions = data || [];
+                console.log("✅ تم تحميل التوقعات:", state.predictions.length);
+                setCache("predictions", state.predictions);
+            } catch (e) {
+                console.warn("⚠️ فشل تحميل التوقعات:", e);
+                state.predictions = [];
+            }
+        }
+
+        // ============================================================
+        //  MATCH FINDER
+        // ============================================================
+        function findMatchResult(team1, team2) {
+            const team1Ar = translateToArabic(team1);
+            const team2Ar = translateToArabic(team2);
+
+            const result = state.previousGamesData.find(m =>
+                (m.homeAr === team1Ar && m.awayAr === team2Ar) ||
+                (m.homeAr === team2Ar && m.awayAr === team1Ar)
+            );
+
+            if (result) {
+                return {
+                    homeScore: result.homeScore,
+                    awayScore: result.awayScore,
+                    homeAr: result.homeAr,
+                    awayAr: result.awayAr,
+                    homePenalty: result.homePenalty || null,
+                    awayPenalty: result.awayPenalty || null,
+                    hadPenalties: result.hadPenalties || false
+                };
+            }
+            return null;
+        }
+
+        function determineWinner(result) {
+            if (!result) return null;
+
+            if (result.hadPenalties && result.homePenalty !== null && result.awayPenalty !== null) {
+                if (parseInt(result.homePenalty) > parseInt(result.awayPenalty)) {
+                    return result.homeAr;
+                } else if (parseInt(result.awayPenalty) > parseInt(result.homePenalty)) {
+                    return result.awayAr;
+                }
+                return null;
+            }
+
+            if (result.homeScore > result.awayScore) {
+                return result.homeAr;
+            } else if (result.awayScore > result.homeScore) {
+                return result.awayAr;
+            }
+
+            return null;
+        }
+
+        function resolvePredictionTeam(prediction, result) {
+            if (!prediction) return null;
+
+            if (prediction === 'HOME') {
+                return result ? result.homeAr : 'HOME';
+            } else if (prediction === 'AWAY') {
+                return result ? result.awayAr : 'AWAY';
+            } else if (prediction === 'DRAW') {
+                return 'DRAW';
+            } else {
+                return translateToArabic(prediction);
+            }
+        }
+
+        // ============================================================
+        //  CALCULATE GENERAL RANKING (نقطة لكل توقع صحيح)
+        //  مع قاعدة: عند التعادل في عدد الصحيحات، يتقدم صاحب الإجمالي الأقل
+        // ============================================================
+        function calculateGeneralRanking() {
+            const predictions = state.predictions || [];
+            const playerScores = {};
+
+            // نأخذ جميع التوقعات التي انتهت مبارياتها
+            for (let p of predictions) {
+                const parts = (p.match_id || "").split("_");
+                if (parts.length < 3) continue;
+
+                const team1Ar = translateToArabic(parts[1]);
+                const team2Ar = translateToArabic(parts[2]);
+
+                const result = findMatchResult(team1Ar, team2Ar);
+                if (!result) continue;
+
+                const winner = determineWinner(result);
+                const predictionTeam = resolvePredictionTeam(p.prediction, result);
+
+                let isCorrect = false;
+                if (winner === null) {
+                    isCorrect = predictionTeam === 'DRAW';
+                } else {
+                    isCorrect = predictionTeam === winner;
+                }
+
+                if (!playerScores[p.user_name]) {
+                    playerScores[p.user_name] = {
+                        name: p.user_name,
+                        correct: 0,
+                        total: 0,
+                        predictions: []
+                    };
+                }
+                playerScores[p.user_name].total++;
+                playerScores[p.user_name].predictions.push({
+                    match_id: p.match_id,
+                    prediction: p.prediction,
+                    isCorrect: isCorrect,
+                    created_at: p.created_at
+                });
+                if (isCorrect) {
+                    playerScores[p.user_name].correct++;
+                }
+            }
+
+            // الترتيب: الأولوية لعدد الصحيحات (تنازلي)، ثم إجمالي التوقعات (تصاعدي)
+            const sortedPlayers = Object.values(playerScores).sort((a, b) => {
+                if (b.correct !== a.correct) return b.correct - a.correct;
+                return a.total - b.total; // الأقل إجمالي يتقدم
+            });
+
+            // حساب الترتيب مع مراعاة التعادل في الصحيحات فقط (وليس في الإجمالي)
+            let rank = 1;
+            for (let i = 0; i < sortedPlayers.length; i++) {
+                if (i > 0 && sortedPlayers[i].correct === sortedPlayers[i - 1].correct) {
+                    sortedPlayers[i].rank = sortedPlayers[i - 1].rank;
+                } else {
+                    sortedPlayers[i].rank = rank;
+                }
+                rank++;
+            }
+
+            return {
+                players: sortedPlayers,
+                totalPlayers: sortedPlayers.length
+            };
+        }
+
+        // ============================================================
+        //  CALCULATE ROUND DATA (خروج المغلوب)
+        // ============================================================
+        function calculateRoundData(roundKey) {
+            const round = knockoutRounds[roundKey];
+            if (!round) return null;
+
+            const predictions = state.predictions || [];
+            const playerScores = {};
+
+            for (let p of predictions) {
+                const parts = (p.match_id || "").split("_");
+                if (parts.length < 3) continue;
+
+                const match = round.matches.find(m =>
+                    (m.home === translateToArabic(parts[1]) && m.away === translateToArabic(parts[2])) ||
+                    (m.home === translateToArabic(parts[2]) && m.away === translateToArabic(parts[1]))
+                );
+
+                if (!match) continue;
+                if (match.home === '?' || match.away === '?') continue;
+
+                const result = findMatchResult(match.home, match.away);
+                if (!result) continue;
+
+                const winner = determineWinner(result);
+                const predictionTeam = resolvePredictionTeam(p.prediction, result);
+
+                let isCorrect = false;
+                if (winner === null) {
+                    isCorrect = predictionTeam === 'DRAW';
+                } else {
+                    isCorrect = predictionTeam === winner;
+                }
+
+                const points = isCorrect ? round.weight : 0;
+
+                if (!playerScores[p.user_name]) {
+                    playerScores[p.user_name] = {
+                        name: p.user_name,
+                        points: 0,
+                        correct: 0,
+                        wrong: 0,
+                        total: 0,
+                        predictions: []
+                    };
+                }
+
+                playerScores[p.user_name].total++;
+                playerScores[p.user_name].predictions.push({
+                    match: match,
+                    prediction: p.prediction,
+                    isCorrect: isCorrect,
+                    points: points,
+                    winner: winner,
+                    predictionTeam: predictionTeam,
+                    result: result,
+                    created_at: p.created_at
+                });
+
+                if (isCorrect) {
+                    playerScores[p.user_name].points += points;
+                    playerScores[p.user_name].correct++;
+                } else {
+                    playerScores[p.user_name].wrong++;
+                }
+            }
+
+            const sortedPlayers = Object.values(playerScores).sort((a, b) => b.points - a.points || (b.correct - a.correct));
+
+            let rank = 1;
+            for (let i = 0; i < sortedPlayers.length; i++) {
+                if (i > 0 && sortedPlayers[i].points === sortedPlayers[i - 1].points) {
+                    sortedPlayers[i].rank = sortedPlayers[i - 1].rank;
+                } else {
+                    sortedPlayers[i].rank = rank;
+                }
+                rank++;
+            }
+
+            return {
+                roundKey: roundKey,
+                roundLabel: round.label,
+                weight: round.weight,
+                icon: round.icon,
+                players: sortedPlayers,
+                totalPlayers: sortedPlayers.length,
+                totalMatches: round.matches.filter(m => m.home !== '?' && m.away !== '?').length
+            };
+        }
+
+        // ============================================================
+        //  RENDER GENERAL RANKING (الترتيب العام)
+        // ============================================================
+        function renderGeneral() {
+            const container = document.getElementById('generalContainer');
+            if (!container) return;
+
+            const data = calculateGeneralRanking();
+            if (!data || data.players.length === 0) {
+                container.innerHTML = `
+                    <div class="lb-header">
+                        <div class="lb-stats">
+                            <span class="stat">👥 <span class="num gold">0</span></span>
+                            <span class="stat">⭐ <span class="num gold">1</span> نقطة لكل توقع صحيح</span>
+                        </div>
+                    </div>
+                    <div class="empty-state"><span class="icon">📭</span> لا توجد توقعات صحيحة</div>
+                `;
+                return;
+            }
+
+            const currentUser = localStorage.getItem('lastUserName') || '';
+            const topThree = data.players.slice(0, 3);
+            const rest = data.players.slice(3);
+
+            let html = `
+                <div class="lb-header">
+                    <div class="lb-stats">
+                        <span class="stat">👥 <span class="num gold">${data.totalPlayers}</span></span>
+                        <span class="stat">⭐ <span class="num gold">1</span> نقطة لكل توقع صحيح</span>
+                        <span class="stat" style="font-size:0.55rem;color:var(--text-muted);">📌 عند التعادل: الأقل توقعات يتقدم</span>
+                    </div>
+                </div>
+            `;
+
+            // Champion card
+            if (topThree.length > 0) {
+                const champ = topThree[0];
+                const isCurrentUser = champ.name === currentUser;
+                const accuracy = champ.total > 0 ? Math.round((champ.correct / champ.total) * 100) : 0;
+                const medal = champ.rank === 1 ? '🥇' : champ.rank === 2 ? '🥈' : champ.rank === 3 ? '🥉' : `#${champ.rank}`;
+
+                html += `
+                    <div class="champion-card" onclick="openPlayerModalGeneral('${champ.name}')">
+                        <div class="rank-badge">${medal}</div>
+                        <div class="avatar">${champ.name.charAt(0).toUpperCase()}</div>
+                        <div class="info">
+                            <div class="name">${champ.name} ${isCurrentUser ? '👤' : ''} <span class="badge">🏆 الترتيب العام</span></div>
+                            <div class="stats-row">
+                                <span class="item">✅ توقعات صحيحة <strong class="highlight">${champ.correct}</strong></span>
+                                <span class="item">📊 إجمالي التوقعات <strong>${champ.total}</strong></span>
+                                <span class="item">🎯 النجاح <strong>${accuracy}%</strong></span>
+                            </div>
+                            <div class="progress-wrapper">
+                                <div class="progress-label"><span>نسبة النجاح</span><span>${accuracy}%</span></div>
+                                <div class="progress-bar"><div class="fill" style="width:${Math.min(accuracy,100)}%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Rest of players
+            if (rest.length > 0 || topThree.length > 1) {
+                const allPlayers = [...topThree.slice(1), ...rest];
+                html += `<div class="players-list">`;
+
+                allPlayers.forEach((player, idx) => {
+                    const rankNum = player.rank;
+                    const accuracy = player.total > 0 ? Math.round((player.correct / player.total) * 100) : 0;
+                    const isCurrentUser = player.name === currentUser;
+                    let medal = rankNum === 1 ? '🥇' : rankNum === 2 ? '🥈' : rankNum === 3 ? '🥉' : `#${rankNum}`;
+                    let rankClass = rankNum === 1 ? 'gold' : rankNum === 2 ? 'silver' : rankNum === 3 ? 'bronze' : '';
+                    let borderClass = rankNum === 1 ? 'gold-border' : rankNum === 2 ? 'silver-border' : rankNum === 3 ?
+                        'bronze-border' : '';
+                    const isTie = data.players.filter(p => p.rank === rankNum && p.correct === player.correct).length > 1;
+                    const tieBadge = isTie ? ' ⚡' : '';
+
+                    html += `
+                        <div class="player-card" onclick="openPlayerModalGeneral('${player.name}')">
+                            <div class="rank ${rankClass}">${medal}${tieBadge}</div>
+                            <div class="avatar-sm ${borderClass}">${player.name.charAt(0).toUpperCase()}</div>
+                            <div class="info-sm">
+                                <div class="name-sm">${player.name} ${isCurrentUser ? '👤' : ''}
+                                    ${isTie ? `<span class="mini-badge">⚡ متعادل</span>` : ''}
+                                </div>
+                                <div class="sub-sm">
+                                    <span>✅ <span class="highlight">${player.correct}</span></span>
+                                    <span>📊 ${player.total}</span>
+                                    <span>🎯 ${accuracy}%</span>
+                                </div>
+                                <div class="progress-mini"><div class="fill-mini gold-fill" style="width:${Math.min(accuracy,100)}%;"></div></div>
+                            </div>
+                            <div class="points-sm gold-bg">${player.correct}</div>
+                            ${isCurrentUser ? `<div class="current-user-indicator active"></div><div class="pulse-dot"></div>` : ''}
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // ============================================================
+        //  RENDER ROUND (خروج المغلوب)
+        // ============================================================
+        function renderRound(roundKey) {
+            const container = document.getElementById(`${roundKey}Container`);
+            if (!container) return;
+
+            const data = calculateRoundData(roundKey);
+            if (!data || data.players.length === 0) {
+                const round = knockoutRounds[roundKey];
+                const hasPendingMatches = round.matches.some(m => m.home === '?' || m.away === '?');
+                let message = 'لا توجد توقعات في هذا الدور';
+                if (hasPendingMatches && roundKey !== 'summary') {
+                    message = '⏳ المباريات لم تلعب بعد';
+                }
+                container.innerHTML = `
+                    <div class="lb-header">
+                        <div class="lb-stats">
+                            <span class="stat">👥 <span class="num">0</span></span>
+                            <span class="stat">⭐ <span class="num">${round.weight || 0}</span> نقاط</span>
+                        </div>
+                    </div>
+                    <div class="empty-state"><span class="icon">📭</span> ${message}</div>
+                `;
+                return;
+            }
+
+            const round = knockoutRounds[roundKey];
+            let totalCorrect = 0,
+                totalWrong = 0;
+            data.players.forEach(p => {
+                totalCorrect += p.correct;
+                totalWrong += p.wrong;
+            });
+
+            const currentUser = localStorage.getItem('lastUserName') || '';
+            const topThree = data.players.slice(0, 3);
+            const rest = data.players.slice(3);
+
+            let html = `
+                <div class="lb-header">
+                    <div class="lb-stats">
+                        <span class="stat">👥 <span class="num">${data.totalPlayers}</span></span>
+                        <span class="stat">✅ <span class="num green">${totalCorrect}</span></span>
+                        <span class="stat">❌ <span class="num red">${totalWrong}</span></span>
+                        <span class="stat">⭐ <span class="num">${round.weight}</span> نقاط</span>
+                    </div>
+                </div>
+            `;
+
+            if (topThree.length > 0) {
+                const champ = topThree[0];
+                const accuracy = champ.total > 0 ? Math.round((champ.correct / champ.total) * 100) : 0;
+                const isCurrentUser = champ.name === currentUser;
+                const medal = champ.rank === 1 ? '🥇' : champ.rank === 2 ? '🥈' : champ.rank === 3 ? '🥉' : `#${champ.rank}`;
+                const title = getPlayerTitle(champ, 0, data.players.length);
+
+                html += `
+                    <div class="champion-card" onclick="openPlayerModal('${champ.name}', '${roundKey}')">
+                        <div class="rank-badge">${medal}</div>
+                        <div class="avatar">${champ.name.charAt(0).toUpperCase()}</div>
+                        <div class="info">
+                            <div class="name">${champ.name} ${isCurrentUser ? '👤' : ''} <span class="badge">${title}</span></div>
+                            <div class="stats-row">
+                                <span class="item">🏆 نقاط <strong class="highlight">${champ.points}</strong></span>
+                                <span class="item">✅ <strong style="color:var(--gold-light);">${champ.correct}</strong></span>
+                                <span class="item">📊 <strong>${champ.total}</strong></span>
+                                <span class="item">🎯 <strong>${accuracy}%</strong></span>
+                            </div>
+                            <div class="progress-wrapper">
+                                <div class="progress-label"><span>نسبة النجاح</span><span>${accuracy}%</span></div>
+                                <div class="progress-bar"><div class="fill" style="width:${Math.min(accuracy,100)}%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (rest.length > 0 || topThree.length > 1) {
+                const allPlayers = [...topThree.slice(1), ...rest];
+                html += `<div class="players-list">`;
+
+                allPlayers.forEach((player, idx) => {
+                    const rankNum = player.rank;
+                    const accuracy = player.total > 0 ? Math.round((player.correct / player.total) * 100) : 0;
+                    const isCurrentUser = player.name === currentUser;
+                    let medal = rankNum === 1 ? '🥇' : rankNum === 2 ? '🥈' : rankNum === 3 ? '🥉' : `#${rankNum}`;
+                    let rankClass = rankNum === 1 ? 'gold' : rankNum === 2 ? 'silver' : rankNum === 3 ? 'bronze' : '';
+                    let borderClass = rankNum === 1 ? 'gold-border' : rankNum === 2 ? 'silver-border' : rankNum === 3 ?
+                        'bronze-border' : '';
+                    const isTie = data.players.filter(p => p.rank === rankNum).length > 1;
+                    const tieBadge = isTie ? ' ⚡' : '';
+                    const title = getPlayerTitle(player, idx + 1, data.players.length);
+
+                    html += `
+                        <div class="player-card" onclick="openPlayerModal('${player.name}', '${roundKey}')">
+                            <div class="rank ${rankClass}">${medal}${tieBadge}</div>
+                            <div class="avatar-sm ${borderClass}">${player.name.charAt(0).toUpperCase()}</div>
+                            <div class="info-sm">
+                                <div class="name-sm">${player.name} ${isCurrentUser ? '👤' : ''}
+                                    ${isTie ? `<span class="mini-badge">⚡ متعادل</span>` : ''}
+                                </div>
+                                <div class="sub-sm">
+                                    <span>✅ <span class="highlight">${player.correct}</span></span>
+                                    <span>📊 ${player.total}</span>
+                                    <span>🎯 ${accuracy}%</span>
+                                </div>
+                                <div class="progress-mini"><div class="fill-mini" style="width:${Math.min(accuracy,100)}%;"></div></div>
+                            </div>
+                            <div class="points-sm">${player.points}</div>
+                            ${isCurrentUser ? `<div class="current-user-indicator active"></div><div class="pulse-dot"></div>` : ''}
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // ============================================================
+        //  GET PLAYER TITLE
+        // ============================================================
+        function getPlayerTitle(player, index, totalPlayers) {
+            const acc = player.total > 0 ? Math.round((player.correct / player.total) * 100) : 0;
+
+            if (acc >= 80 && player.total >= 5) return '🧠 فاهم';
+            if (acc >= 70 && player.total >= 5) return '🎯 استراتيجي';
+            if (player.points >= 20) return '⚡ محنك';
+            if (player.points >= 12) return '🔥 مغامر';
+            if (player.total >= 10) return '📚 متابع';
+
+            if (index === 0) return '👑 البطل';
+            if (index === 1) return '🥈 الوصيف';
+            if (index === 2) return '🥉 الثالث';
+
+            const titles = ['🧠 المحلل', '🎯 الصياد', '⚡ البرق', '🔥 النار', '🌊 الموج', '🏔️ الصخر', '🌟 النجم', '💎 الماس'];
+            return titles[index % titles.length];
+        }
+
+        // ============================================================
+        //  RENDER SUMMARY (اجمالي خروج المغلوب)
+        // ============================================================
+        function renderSummary() {
+            const container = document.getElementById('summaryContainer');
+            if (!container) return;
+
+            const rounds = ['round32', 'round16', 'quarter', 'semi', 'thirdPlace', 'final'];
+            const allPlayerData = {};
+
+            rounds.forEach(rk => {
+                const data = calculateRoundData(rk);
+                if (!data) return;
+
+                data.players.forEach(p => {
+                    if (!allPlayerData[p.name]) {
+                        allPlayerData[p.name] = {
+                            name: p.name,
+                            totalPoints: 0,
+                            totalCorrect: 0,
+                            totalWrong: 0,
+                            totalPredictions: 0,
+                            roundPoints: {}
+                        };
+                    }
+                    allPlayerData[p.name].totalPoints += p.points;
+                    allPlayerData[p.name].totalCorrect += p.correct;
+                    allPlayerData[p.name].totalWrong += p.wrong;
+                    allPlayerData[p.name].totalPredictions += p.total;
+                    allPlayerData[p.name].roundPoints[rk] = p.points;
+                });
+            });
+
+            const sortedPlayers = Object.values(allPlayerData).sort((a, b) => b.totalPoints - a.totalPoints || (b
+                .totalCorrect - a.totalCorrect));
+
+            let rank = 1;
+            sortedPlayers.forEach((p, i) => {
+                if (i > 0 && p.totalPoints === sortedPlayers[i - 1].totalPoints) {
+                    p.rank = sortedPlayers[i - 1].rank;
+                } else {
+                    p.rank = rank;
+                }
+                rank++;
+            });
+
+            if (sortedPlayers.length === 0) {
+                container.innerHTML = `<div class="empty-state"><span class="icon">📭</span> لا توجد بيانات للإجمالي</div>`;
+                return;
+            }
+
+            const currentUser = localStorage.getItem('lastUserName') || '';
+            const topThree = sortedPlayers.slice(0, 3);
+            const rest = sortedPlayers.slice(3);
+
+            let html = `
+                <div class="lb-header">
+                    <div class="lb-stats">
+                        <span class="stat">👥 <span class="num">${sortedPlayers.length}</span></span>
+                        <span class="stat">✅ <span class="num green">${sortedPlayers.reduce((sum, p) => sum + p.totalCorrect, 0)}</span></span>
+                        <span class="stat">❌ <span class="num red">${sortedPlayers.reduce((sum, p) => sum + p.totalWrong, 0)}</span></span>
+                        <span class="stat">📊 <span class="num">اجمالي خروج المغلوب</span></span>
+                    </div>
+                </div>
+            `;
+
+            if (topThree.length > 0) {
+                const champ = topThree[0];
+                const accuracy = champ.totalPredictions > 0 ? Math.round((champ.totalCorrect / champ.totalPredictions) * 100) :
+                    0;
+                const isCurrentUser = champ.name === currentUser;
+
+                let roundBreakdown = '';
+                rounds.forEach(rk => {
+                    const pts = champ.roundPoints[rk] || 0;
+                    const label = knockoutRounds[rk]?.label || rk;
+                    if (pts > 0 || champ.roundPoints[rk] !== undefined) {
+                        roundBreakdown += `<span class="item" style="font-size:0.6rem;">${label}: <strong style="color:var(--gold-light);">${pts}</strong></span>`;
+                    }
+                });
+
+                html += `
+                    <div class="champion-card" onclick="openPlayerModal('${champ.name}', 'summary')">
+                        <div class="rank-badge">🥇</div>
+                        <div class="avatar">${champ.name.charAt(0).toUpperCase()}</div>
+                        <div class="info">
+                            <div class="name">${champ.name} ${isCurrentUser ? '👤' : ''} <span class="badge">🏆 اجمالي خروج المغلوب</span></div>
+                            <div class="stats-row">
+                                <span class="item">🏆 نقاط <strong class="highlight">${champ.totalPoints}</strong></span>
+                                <span class="item">✅ <strong style="color:var(--gold-light);">${champ.totalCorrect}</strong></span>
+                                <span class="item">📊 <strong>${champ.totalPredictions}</strong></span>
+                                <span class="item">🎯 <strong>${accuracy}%</strong></span>
+                            </div>
+                            <div class="stats-row" style="margin-top:4px;border-top:1px solid var(--border-subtle);padding-top:4px;">
+                                ${roundBreakdown}
+                            </div>
+                            <div class="progress-wrapper">
+                                <div class="progress-label"><span>نسبة النجاح</span><span>${accuracy}%</span></div>
+                                <div class="progress-bar"><div class="fill" style="width:${Math.min(accuracy,100)}%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (rest.length > 0 || topThree.length > 1) {
+                const allPlayers = [...topThree.slice(1), ...rest];
+                html += `<div class="players-list">`;
+
+                allPlayers.forEach((player, idx) => {
+                    const rankNum = player.rank;
+                    const accuracy = player.totalPredictions > 0 ? Math.round((player.totalCorrect / player
+                        .totalPredictions) * 100) : 0;
+                    const isCurrentUser = player.name === currentUser;
+                    let medal = rankNum === 1 ? '🥇' : rankNum === 2 ? '🥈' : rankNum === 3 ? '🥉' : `#${rankNum}`;
+                    let rankClass = rankNum === 1 ? 'gold' : rankNum === 2 ? 'silver' : rankNum === 3 ? 'bronze' : '';
+                    let borderClass = rankNum === 1 ? 'gold-border' : rankNum === 2 ? 'silver-border' : rankNum === 3 ?
+                        'bronze-border' : '';
+                    const isTie = sortedPlayers.filter(p => p.rank === rankNum).length > 1;
+                    const tieBadge = isTie ? ' ⚡' : '';
+
+                    let roundBadges = '';
+                    rounds.forEach(rk => {
+                        const pts = player.roundPoints[rk] || 0;
+                        if (pts > 0 || player.roundPoints[rk] !== undefined) {
+                            const label = knockoutRounds[rk]?.label || rk;
+                            roundBadges +=
+                                `<span style="font-size:0.4rem;padding:1px 6px;border-radius:40px;background:var(--gold-glow);color:var(--gold-light);">${label}: ${pts}</span>`;
+                        }
+                    });
+
+                    html += `
+                        <div class="player-card" onclick="openPlayerModal('${player.name}', 'summary')">
+                            <div class="rank ${rankClass}">${medal}${tieBadge}</div>
+                            <div class="avatar-sm ${borderClass}">${player.name.charAt(0).toUpperCase()}</div>
+                            <div class="info-sm">
+                                <div class="name-sm">${player.name} ${isCurrentUser ? '👤' : ''}
+                                    ${isTie ? `<span class="mini-badge">⚡ متعادل</span>` : ''}
+                                </div>
+                                <div class="sub-sm">
+                                    <span>✅ <span class="highlight">${player.totalCorrect}</span></span>
+                                    <span>📊 ${player.totalPredictions}</span>
+                                    <span>🎯 ${accuracy}%</span>
+                                </div>
+                                <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:2px;">
+                                    ${roundBadges}
+                                </div>
+                                <div class="progress-mini"><div class="fill-mini" style="width:${Math.min(accuracy,100)}%;"></div></div>
+                            </div>
+                            <div class="points-sm">${player.totalPoints}</div>
+                            ${isCurrentUser ? `<div class="current-user-indicator active"></div><div class="pulse-dot"></div>` : ''}
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // ============================================================
+        //  PLAYER MODAL - GENERAL (الترتيب العام)
+        // ============================================================
+        function openPlayerModalGeneral(playerName) {
+            const modal = document.getElementById('playerModal');
+            const list = document.getElementById('modalPredictionsList');
+
+            document.getElementById('modalTitle').textContent = `📋 توقعات ${playerName}`;
+            document.getElementById('modalSubtitle').textContent = `👤 جميع التوقعات الصحيحة (نقطة لكل توقع صحيح)`;
+
+            const predictions = state.predictions || [];
+            let correctCount = 0;
+            let totalCount = 0;
+            const predictionsWithDetails = [];
+
+            for (let p of predictions) {
+                if (p.user_name !== playerName) continue;
+
+                const parts = (p.match_id || "").split("_");
+                if (parts.length < 3) continue;
+
+                const team1Ar = translateToArabic(parts[1]);
+                const team2Ar = translateToArabic(parts[2]);
+
+                const result = findMatchResult(team1Ar, team2Ar);
+                if (!result) continue;
+
+                const winner = determineWinner(result);
+                const predictionTeam = resolvePredictionTeam(p.prediction, result);
+
+                let isCorrect = false;
+                if (winner === null) {
+                    isCorrect = predictionTeam === 'DRAW';
+                } else {
+                    isCorrect = predictionTeam === winner;
+                }
+
+                totalCount++;
+                if (isCorrect) correctCount++;
+
+                let predText = '';
+                if (predictionTeam === 'DRAW') {
+                    predText = '🤝 تعادل';
+                } else if (predictionTeam === team1Ar) {
+                    predText = `🏆 فوز ${getFlag(team1Ar)} ${team1Ar}`;
+                } else if (predictionTeam === team2Ar) {
+                    predText = `🏆 فوز ${getFlag(team2Ar)} ${team2Ar}`;
+                } else if (predictionTeam) {
+                    predText = `🔮 ${predictionTeam}`;
+                } else {
+                    predText = `🔮 ${p.prediction || '?'}`;
+                }
+
+                predictionsWithDetails.push({
+                    team1Ar,
+                    team2Ar,
+                    predText,
+                    isCorrect,
+                    created_at: p.created_at
+                });
+            }
+
+            // ترتيب حسب التاريخ (الأحدث أولاً)
+            predictionsWithDetails.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            const accuracy = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+
+            document.getElementById('modalPoints').textContent = correctCount;
+            document.getElementById('modalCorrect').textContent = correctCount;
+            document.getElementById('modalWrong').textContent = totalCount - correctCount;
+            document.getElementById('modalTotal').textContent = totalCount;
+            document.getElementById('modalAccuracy').textContent = accuracy + '%';
+
+            // حساب الترتيب
+            const allScores = {};
+            for (let p of state.predictions) {
+                const parts = (p.match_id || "").split("_");
+                if (parts.length < 3) continue;
+                const team1Ar = translateToArabic(parts[1]);
+                const team2Ar = translateToArabic(parts[2]);
+                const result = findMatchResult(team1Ar, team2Ar);
+                if (!result) continue;
+                const winner = determineWinner(result);
+                const predictionTeam = resolvePredictionTeam(p.prediction, result);
+                let isCorrect = false;
+                if (winner === null) {
+                    isCorrect = predictionTeam === 'DRAW';
+                } else {
+                    isCorrect = predictionTeam === winner;
+                }
+                if (isCorrect) {
+                    if (!allScores[p.user_name]) allScores[p.user_name] = { correct: 0, total: 0 };
+                    allScores[p.user_name].correct++;
+                    allScores[p.user_name].total++;
+                } else {
+                    if (!allScores[p.user_name]) allScores[p.user_name] = { correct: 0, total: 0 };
+                    allScores[p.user_name].total++;
+                }
+            }
+            const sorted = Object.entries(allScores).sort((a, b) => {
+                if (b[1].correct !== a[1].correct) return b[1].correct - a[1].correct;
+                return a[1].total - b[1].total;
+            });
+            const rank = sorted.findIndex(([name]) => name === playerName) + 1;
+            document.getElementById('modalRank').textContent = rank > 0 ? `#${rank}` : '-';
+
+            let listHtml = '';
+            if (predictionsWithDetails.length === 0) {
+                listHtml = `<div class="empty-state"><span class="icon">📭</span> لا توجد توقعات</div>`;
+            } else {
+                predictionsWithDetails.forEach((item, idx) => {
+                    const homeFlag = getFlag(item.team1Ar);
+                    const awayFlag = getFlag(item.team2Ar);
+                    const statusClass = item.isCorrect ? 'correct' : 'wrong';
+                    const statusText = item.isCorrect ? '✅ صحيح +1' : '❌ خاطئ +0';
+
+                    listHtml += `
+                        <div class="player-prediction-item">
+                            <div class="num">#${idx + 1}</div>
+                            <div class="match-info">
+                                <div class="teams">
+                                    <span class="flag">${homeFlag}</span> ${item.team1Ar} 🆚 <span class="flag">${awayFlag}</span> ${item.team2Ar}
+                                </div>
+                                <div class="pred">${item.predText}</div>
+                                <span class="status ${statusClass}">${statusText}</span>
+                            </div>
+                            <div class="points-earned">🏅 <span class="pts">${item.isCorrect ? '1' : '0'}</span></div>
+                            <div class="time">🕒 ${formatDate(item.created_at)}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            list.innerHTML = listHtml;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ============================================================
+        //  PLAYER MODAL - KNOCKOUT (خروج المغلوب)
+        // ============================================================
+        function openPlayerModal(playerName, roundKey) {
+            const modal = document.getElementById('playerModal');
+            const list = document.getElementById('modalPredictionsList');
+
+            let roundLabel = '';
+            let predictions = [];
+
+            if (roundKey === 'summary') {
+                roundLabel = 'اجمالي خروج المغلوب';
+                const allMatches = [];
+                Object.keys(knockoutRounds).forEach(rk => {
+                    knockoutRounds[rk].matches.forEach(m => {
+                        if (m.home !== '?' && m.away !== '?') {
+                            allMatches.push({ ...m, roundKey: rk });
+                        }
+                    });
+                });
+
+                predictions = state.predictions.filter(p => {
+                    const parts = (p.match_id || "").split("_");
+                    if (parts.length < 3) return false;
+                    return allMatches.some(m =>
+                        (m.home === translateToArabic(parts[1]) && m.away === translateToArabic(parts[2])) ||
+                        (m.home === translateToArabic(parts[2]) && m.away === translateToArabic(parts[1]))
+                    );
+                }).filter(p => p.user_name === playerName);
+            } else {
+                const round = knockoutRounds[roundKey];
+                if (!round) {
+                    list.innerHTML = `<div class="empty-state"><span class="icon">❌</span> دور غير معروف</div>`;
+                    modal.classList.add('active');
+                    return;
+                }
+                roundLabel = round.label;
+
+                const validMatches = round.matches.filter(m => m.home !== '?' && m.away !== '?');
+                predictions = state.predictions.filter(p => {
+                    const parts = (p.match_id || "").split("_");
+                    if (parts.length < 3) return false;
+                    return validMatches.some(m =>
+                        (m.home === translateToArabic(parts[1]) && m.away === translateToArabic(parts[2])) ||
+                        (m.home === translateToArabic(parts[2]) && m.away === translateToArabic(parts[1]))
+                    );
+                }).filter(p => p.user_name === playerName);
+            }
+
+            document.getElementById('modalTitle').textContent = `📋 توقعات ${playerName}`;
+            document.getElementById('modalSubtitle').textContent = `👤 ${roundLabel}`;
+
+            if (predictions.length === 0) {
+                list.innerHTML =
+                `<div class="empty-state"><span class="icon">📭</span> لا توجد توقعات في ${roundLabel}</div>`;
+                document.getElementById('modalPoints').textContent = '0';
+                document.getElementById('modalCorrect').textContent = '0';
+                document.getElementById('modalWrong').textContent = '0';
+                document.getElementById('modalTotal').textContent = '0';
+                document.getElementById('modalAccuracy').textContent = '0%';
+                document.getElementById('modalRank').textContent = '-';
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                return;
+            }
+
+            let correct = 0,
+                wrong = 0,
+                points = 0,
+                total = predictions.length;
+
+            const predictionsWithDetails = predictions.map(p => {
+                const parts = p.match_id ? p.match_id.split('_') : [];
+                const team1Raw = parts.length > 1 ? parts[1] : '?';
+                const team2Raw = parts.length > 2 ? parts[2] : '?';
+                const team1Ar = translateToArabic(team1Raw);
+                const team2Ar = translateToArabic(team2Raw);
+
+                let weight = 0,
+                    roundName = '';
+                Object.keys(knockoutRounds).forEach(rk => {
+                    const r = knockoutRounds[rk];
+                    r.matches.forEach(m => {
+                        if ((m.home === team1Ar && m.away === team2Ar) ||
+                            (m.home === team2Ar && m.away === team1Ar)) {
+                            weight = r.weight;
+                            roundName = r.label;
+                        }
+                    });
+                });
+
+                const result = findMatchResult(team1Raw, team2Raw);
+                const predictionTeam = resolvePredictionTeam(p.prediction, result);
+                const winner = result ? determineWinner(result) : null;
+
+                let isCorrect = false;
+                let pointsEarned = 0;
+                let status = 'pending';
+                let statusText = '⏳ قيد الانتظار';
+
+                if (result) {
+                    if (winner === null) {
+                        if (predictionTeam === 'DRAW') {
+                            isCorrect = true;
+                            pointsEarned = weight;
+                            status = 'correct';
+                            statusText = `✅ صحيح (تعادل) +${weight}`;
+                        } else {
+                            isCorrect = false;
+                            pointsEarned = 0;
+                            status = 'wrong';
+                            statusText = `❌ خاطئ (تعادل) +0`;
+                        }
+                    } else if (predictionTeam === winner) {
+                        isCorrect = true;
+                        pointsEarned = weight;
+                        status = 'correct';
+                        statusText = `✅ صحيح (${winner}) +${weight}`;
+                    } else {
+                        isCorrect = false;
+                        pointsEarned = 0;
+                        status = 'wrong';
+                        statusText = `❌ خاطئ (الفائز: ${winner}) +0`;
+                    }
+                } else {
+                    status = 'pending';
+                    statusText = `⏳ قيد الانتظار (${weight} نقاط)`;
+                }
+
+                if (isCorrect) {
+                    correct++;
+                    points += pointsEarned;
+                } else if (status === 'wrong') {
+                    wrong++;
+                }
+
+                let predText = '';
+                if (predictionTeam === 'DRAW') {
+                    predText = '🤝 تعادل';
+                } else if (predictionTeam === team1Ar) {
+                    predText = `🏆 فوز ${getFlag(team1Ar)} ${team1Ar}`;
+                } else if (predictionTeam === team2Ar) {
+                    predText = `🏆 فوز ${getFlag(team2Ar)} ${team2Ar}`;
+                } else if (predictionTeam) {
+                    predText = `🔮 ${predictionTeam}`;
+                } else {
+                    predText = `🔮 ${p.prediction || '?'}`;
+                }
+
+                return {
+                    team1Ar,
+                    team2Ar,
+                    predText,
+                    status,
+                    statusText,
+                    pointsEarned,
+                    roundName,
+                    created_at: p.created_at
+                };
+            });
+
+            const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+            document.getElementById('modalPoints').textContent = points;
+            document.getElementById('modalCorrect').textContent = correct;
+            document.getElementById('modalWrong').textContent = wrong;
+            document.getElementById('modalTotal').textContent = total;
+            document.getElementById('modalAccuracy').textContent = accuracy + '%';
+
+            // حساب الترتيب
+            const allScores = {};
+            const allPredictions = state.predictions || [];
+            for (let p of allPredictions) {
+                const parts = (p.match_id || "").split("_");
+                if (parts.length < 3) continue;
+                let isKnockout = false;
+                Object.keys(knockoutRounds).forEach(rk => {
+                    knockoutRounds[rk].matches.forEach(m => {
+                        if ((m.home === translateToArabic(parts[1]) && m.away === translateToArabic(parts[
+                            2])) ||
+                            (m.home === translateToArabic(parts[2]) && m.away === translateToArabic(parts[
+                            1]))) {
+                            isKnockout = true;
+                        }
+                    });
+                });
+                if (!isKnockout) continue;
+
+                if (!allScores[p.user_name]) allScores[p.user_name] = { points: 0 };
+                const result = findMatchResult(parts[1], parts[2]);
+                if (!result) continue;
+                const winner = determineWinner(result);
+                const predictionTeam = resolvePredictionTeam(p.prediction, result);
+                let weight = 0;
+                Object.keys(knockoutRounds).forEach(rk => {
+                    knockoutRounds[rk].matches.forEach(m => {
+                        if ((m.home === translateToArabic(parts[1]) && m.away === translateToArabic(parts[
+                            2])) ||
+                            (m.home === translateToArabic(parts[2]) && m.away === translateToArabic(parts[
+                            1]))) {
+                            weight = knockoutRounds[rk].weight;
+                        }
+                    });
+                });
+                if (winner === null) {
+                    if (predictionTeam === 'DRAW') allScores[p.user_name].points += weight;
+                } else if (predictionTeam === winner) {
+                    allScores[p.user_name].points += weight;
+                }
+            }
+
+            const sorted = Object.entries(allScores).sort((a, b) => b[1].points - a[1].points);
+            const rank = sorted.findIndex(([name]) => name === playerName) + 1;
+            document.getElementById('modalRank').textContent = rank > 0 ? `#${rank}` : '-';
+
+            let listHtml = '';
+            predictionsWithDetails.forEach((item, idx) => {
+                const statusClass = item.status;
+                const homeFlag = getFlag(item.team1Ar);
+                const awayFlag = getFlag(item.team2Ar);
+
+                listHtml += `
+                    <div class="player-prediction-item">
+                        <div class="num">#${idx + 1}</div>
+                        <div class="match-info">
+                            <div class="teams">
+                                <span class="flag">${homeFlag}</span> ${item.team1Ar} 🆚 <span class="flag">${awayFlag}</span> ${item.team2Ar}
+                                <span style="font-size:0.5rem;color:var(--text-muted);margin-right:6px;">${item.roundName}</span>
+                            </div>
+                            <div class="pred">${item.predText}</div>
+                            <span class="status ${statusClass}">${item.statusText}</span>
+                        </div>
+                        <div class="points-earned">🏅 <span class="pts">${item.pointsEarned}</span></div>
+                        <div class="time">🕒 ${formatDate(item.created_at)}</div>
+                    </div>
+                `;
+            });
+
+            list.innerHTML = listHtml;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('playerModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ============================================================
+        //  SWITCH ROUND
+        // ============================================================
+        function switchRound(roundKey) {
+            currentRound = roundKey;
+
+            document.querySelectorAll('.round-tabs .tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.round === roundKey);
+            });
+
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+
+            if (roundKey === 'general') {
+                document.getElementById('tab-general').classList.add('active');
+                renderGeneral();
+            } else if (roundKey === 'summary') {
+                document.getElementById('tab-summary').classList.add('active');
+                renderSummary();
+            } else {
+                const tabId = `tab-${roundKey}`;
+                const tab = document.getElementById(tabId);
+                if (tab) tab.classList.add('active');
+                renderRound(roundKey);
+            }
+        }
+
+        // ============================================================
+        //  THEME
+        // ============================================================
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme === 'light' ? 'light' : '');
+            localStorage.setItem('theme', newTheme);
+            document.getElementById('themeToggle').textContent = newTheme === 'light' ? '☀️' : '🌙';
+        }
+
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.getElementById('themeToggle').textContent = '☀️';
+        }
+
+        // ============================================================
+        //  CLEAR CACHE AND RELOAD
+        // ============================================================
+        function clearCacheAndReload() {
+            clearCache();
+            showToast('🗑️ تم مسح الكاش');
+            setTimeout(() => location.reload(), 400);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('copyToast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        async function init() {
+            console.log("🚀 بدء التحميل - خروج المغلوب مع الترتيب العام المميز");
+            await loadPreviousGames();
+            await getAllPredictions();
+            state.loaded = true;
+
+            switchRound('general');
+
+            document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+            document.getElementById('playerModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeModal();
+            });
+
+            console.log("✅ تم التحميل");
+        }
+
+        // Expose functions globally
+        window.switchRound = switchRound;
+        window.toggleTheme = toggleTheme;
+        window.clearCacheAndReload = clearCacheAndReload;
+        window.openPlayerModal = openPlayerModal;
+        window.openPlayerModalGeneral = openPlayerModalGeneral;
+        window.closeModal = closeModal;
+        window.showToast = showToast;
+
+        init();
+    </script>
+
+</body>
+</html>
